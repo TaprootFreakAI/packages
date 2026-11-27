@@ -23,7 +23,7 @@ export { BankAccountUrl } from './bank-account';
 export type { BankAccount } from './bank-account';
 export { Blockchain } from './blockchain';
 export { BuyUrl, PersonalIbanProvider, VirtualIbanStatus } from './buy';
-export type { Buy, BuyPaymentInfo, PdfDocument, VirtualIban } from './buy';
+export type { Buy, BuyPaymentInfo, PdfDocument, SimulateBuyPayment, VirtualIban } from './buy';
 export { CountryUrl } from './country';
 export type { Country } from './country';
 export { ApiException } from './error';

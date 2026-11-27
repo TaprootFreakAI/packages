@@ -147,6 +147,7 @@ export type {
   Buy,
   BuyPaymentInfo,
   PdfDocument,
+  SimulateBuyPayment,
   VirtualIban,
   // Country
   Country,

@@ -93,6 +93,33 @@ describe('BuyApi', () => {
     });
   });
 
+  describe('simulatePayment', () => {
+    it('books the simulated transfer on the buy route with the given body', async () => {
+      const mockHttp = createMockHttpClient(undefined);
+      const api = new BuyApi(mockHttp);
+
+      await expect(
+        api.simulatePayment(17, { amount: 100, currency: 'CHF', idempotencyKey: 'request-31' }),
+      ).resolves.toBeUndefined();
+
+      expect(mockHttp.request).toHaveBeenCalledTimes(1);
+      expect(mockHttp.request).toHaveBeenCalledWith({
+        url: 'buy/17/simulatePayment',
+        method: 'PUT',
+        data: { amount: 100, currency: 'CHF', idempotencyKey: 'request-31' },
+      });
+    });
+
+    it('passes API errors through', async () => {
+      const mockHttp = createMockHttpClient();
+      const error = { statusCode: 403, message: 'Payment simulation is only available on DEV, LOC and STG' };
+      mockHttp.request.mockRejectedValue(error);
+      const api = new BuyApi(mockHttp);
+
+      await expect(api.simulatePayment(17, { amount: 100, currency: 'EUR' })).rejects.toBe(error);
+    });
+  });
+
   describe('createPaymentInfo', () => {
     it('forwards personalIbanProvider as its wire string literal to the HTTP client', async () => {
       const mockHttp = createMockHttpClient({} as Buy);

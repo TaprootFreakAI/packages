@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from 'react';
 import { useFiatContext } from '../contexts/fiat.context';
-import { Buy, BuyUrl, BuyPaymentInfo, PdfDocument, VirtualIban } from '../definitions/buy';
+import { Buy, BuyUrl, BuyPaymentInfo, PdfDocument, SimulateBuyPayment, VirtualIban } from '../definitions/buy';
 import { Fiat } from '../definitions/fiat';
 import { useApi } from './api.hook';
 
@@ -9,6 +9,8 @@ export interface BuyInterface {
   getPersonalIbans: () => Promise<VirtualIban[]>;
   invoiceFor: (txId: number, collectionAccount?: boolean) => Promise<PdfDocument>;
   confirmFor: (txId: number) => Promise<void>;
+  /** Test environments only (DEV, LOC, STG): books a synthetic incoming bank transfer on the buy route. */
+  simulatePaymentFor: (routeId: number, payment: SimulateBuyPayment) => Promise<void>;
   currencies?: Fiat[];
 }
 
@@ -43,14 +45,22 @@ export function useBuy(): BuyInterface {
     [call],
   );
 
+  const simulatePaymentFor = useCallback(
+    async (routeId: number, payment: SimulateBuyPayment): Promise<void> => {
+      return call<void>({ url: BuyUrl.simulatePayment(routeId), method: 'PUT', data: payment });
+    },
+    [call],
+  );
+
   return useMemo(
     () => ({
       receiveFor,
       getPersonalIbans,
       invoiceFor,
       confirmFor,
+      simulatePaymentFor,
       currencies: currencies?.filter((c) => c.sellable || c.cardSellable || c.instantSellable),
     }),
-    [receiveFor, getPersonalIbans, invoiceFor, confirmFor, currencies],
+    [receiveFor, getPersonalIbans, invoiceFor, confirmFor, simulatePaymentFor, currencies],
   );
 }

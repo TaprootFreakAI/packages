@@ -10,7 +10,19 @@ export const BuyUrl = {
   personalIban: 'buy/personalIban',
   invoice: (txId: number) => `buy/paymentInfos/${txId}/invoice`,
   confirm: (txId: number) => `buy/paymentInfos/${txId}/confirm`,
+  simulatePayment: (routeId: number) => `buy/${routeId}/simulatePayment`,
 };
+
+/**
+ * Body of `PUT buy/:routeId/simulatePayment`: books a synthetic incoming bank transfer on a buy route. The API
+ * answers it on DEV, LOC and STG only and refuses it in production. Amounts above 100000 are rejected.
+ */
+export interface SimulateBuyPayment {
+  amount: number;
+  currency: 'CHF' | 'EUR';
+  /** Distinguishes otherwise identical simulations; the same key books nothing a second time. `[A-Za-z0-9_-]+`. */
+  idempotencyKey?: string;
+}
 
 export enum PersonalIbanProvider {
   FRICK = 'Frick',

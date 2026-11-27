@@ -1,4 +1,4 @@
-import { Buy, BuyUrl, BuyPaymentInfo, PdfDocument, VirtualIban } from '../definitions/buy';
+import { Buy, BuyUrl, BuyPaymentInfo, PdfDocument, SimulateBuyPayment, VirtualIban } from '../definitions/buy';
 import { Utils } from '../utils';
 import { DfxHttpClient } from './DfxHttpClient';
 
@@ -24,5 +24,10 @@ export class BuyApi {
 
   async confirm(txId: number): Promise<void> {
     return this.http.request<void>({ url: BuyUrl.confirm(txId), method: 'PUT' });
+  }
+
+  /** Test environments only (DEV, LOC, STG): books a synthetic incoming bank transfer on the buy route. */
+  async simulatePayment(routeId: number, payment: SimulateBuyPayment): Promise<void> {
+    return this.http.request<void>({ url: BuyUrl.simulatePayment(routeId), method: 'PUT', data: payment });
   }
 }
